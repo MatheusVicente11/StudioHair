@@ -1,0 +1,28 @@
+@model ErrorViewModel
+@{
+    ViewData["Title"] = Model.Title;
+    var icon = Model.StatusCode switch
+    {
+        404 => "bi-signpost-split",
+        403 => "bi-shield-lock",
+        _ => "bi-exclamation-diamond"
+    };
+}
+<section class="sh-section">
+    <div class="container">
+        <div class="sh-empty-state sh-error-state mx-auto">
+            <div class="sh-empty-icon"><i class="bi @icon" aria-hidden="true"></i></div>
+            <p class="sh-eyebrow">Erro @Model.StatusCode</p>
+            <h1 class="sh-display-sm">@Model.Title</h1>
+            <p class="text-muted">@Model.Message</p>
+            @if (Model.ShowRequestId)
+            {
+                <p class="small text-muted">Código da requisição: <code>@Model.RequestId</code></p>
+            }
+            <div class="d-flex flex-wrap gap-2 justify-content-center mt-3">
+                <a class="btn btn-dark" asp-area="" asp-controller="Home" asp-action="Index">Voltar ao início</a>
+                <a class="btn btn-outline-dark" asp-area="" asp-controller="Services" asp-action="Index">Ver serviços</a>
+            </div>
+        </div>
+    </div>
+</section>

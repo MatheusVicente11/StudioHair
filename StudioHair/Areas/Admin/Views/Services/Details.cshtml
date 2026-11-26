@@ -1,0 +1,113 @@
+@model AdminServiceDetailsViewModel
+@{
+    var service = Model.Service;
+    ViewData["Title"] = service.Name;
+}
+
+<div class="sh-admin-head">
+    <div>
+        <nav aria-label="Trilha de navegação">
+            <ol class="breadcrumb sh-breadcrumb mb-1">
+                <li class="breadcrumb-item"><a asp-action="Index">Serviços</a></li>
+                <li class="breadcrumb-item active" aria-current="page">@service.Name</li>
+            </ol>
+        </nav>
+        <h1 class="sh-title mb-0">@service.Name</h1>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-gold" asp-action="Edit" asp-route-id="@service.Id"><i class="bi bi-pencil" aria-hidden="true"></i> Editar</a>
+        <form method="post" asp-action="ToggleActive" asp-route-id="@service.Id">
+            <input type="hidden" name="returnUrl" value="@Url.Action("Details", new { id = service.Id })" />
+            <button type="submit" class="btn @(service.IsActive ? "btn-outline-warning" : "btn-outline-success")">
+                <i class="bi @(service.IsActive ? "bi-pause-circle" : "bi-play-circle")" aria-hidden="true"></i>
+                @(service.IsActive ? "Desativar" : "Ativar")
+            </button>
+        </form>
+        <a class="btn btn-outline-danger" asp-action="Delete" asp-route-id="@service.Id"><i class="bi bi-trash" aria-hidden="true"></i> Excluir</a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="sh-panel">
+            <img class="sh-details-thumb" src="@DisplayFormat.ServiceImage(service.ImageUrl)" alt="Imagem do serviço @service.Name"
+                 onerror="this.onerror=null;this.src='@DisplayFormat.ServicePlaceholderImage';" />
+            <dl class="sh-summary-list mt-3">
+                <div><dt>Categoria</dt><dd>@service.Category.GetDisplayName()</dd></div>
+                <div><dt>Preço atual</dt><dd class="sh-price">@DisplayFormat.Money(service.Price)</dd></div>
+                <div><dt>Duração atual</dt><dd>@DisplayFormat.Duration(service.DurationMinutes) (@service.DurationMinutes min)</dd></div>
+                <div>
+                    <dt>Situação</dt>
+                    <dd>
+                        @if (service.IsActive)
+                        {
+                            <span class="sh-status sh-status-confirmed">Ativo</span>
+                        }
+                        else
+                        {
+                            <span class="sh-status sh-status-cancelled">Inativo</span>
+                        }
+                    </dd>
+                </div>
+                <div><dt>Cadastrado em</dt><dd>@DisplayFormat.DateTimeShort(service.CreatedAt)</dd></div>
+            </dl>
+            <p class="small text-muted mt-3 mb-0">@service.Description</p>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="row g-3">
+            <div class="col-sm-4">
+                <div class="sh-mini-kpi"><span>Agendamentos</span><strong>@Model.TotalAppointments</strong></div>
+            </div>
+            <div class="col-sm-4">
+                <div class="sh-mini-kpi"><span>Ativos</span><strong>@Model.ActiveAppointments</strong></div>
+            </div>
+            <div class="col-sm-4">
+                <div class="sh-mini-kpi"><span>Receita concluída</span><strong>@DisplayFormat.Money(Model.CompletedRevenue)</strong></div>
+            </div>
+        </div>
+
+        <div class="sh-panel mt-3">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h2 class="sh-subtitle mb-0">Últimos agendamentos</h2>
+                <a class="sh-link small" asp-controller="Appointments" asp-action="Index" asp-route-servicoId="@service.Id">Ver todos</a>
+            </div>
+            @if (Model.RecentAppointments.Count == 0)
+            {
+                <p class="text-muted mb-0">Este serviço ainda não possui agendamentos. Ele pode ser excluído com segurança.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table sh-table sh-table-compact align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th scope="col">Cliente</th>
+                                <th scope="col">Data</th>
+                                <th scope="col" class="text-end">Valor reservado</th>
+                                <th scope="col">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.RecentAppointments)
+                            {
+                                <tr>
+                                    <td><a asp-controller="Appointments" asp-action="Details" asp-route-id="@item.Id">@item.ClientName</a></td>
+                                    <td>@DisplayFormat.DateTimeShort(item.Start)</td>
+                                    <td class="text-end">
+                                        @DisplayFormat.Money(item.Price)
+                                        @if (item.Price != service.Price)
+                                        {
+                                            <i class="bi bi-shield-check text-success ms-1" title="Valor preservado na reserva (preço atual: @DisplayFormat.Money(service.Price))" aria-hidden="true"></i>
+                                        }
+                                    </td>
+                                    <td><partial name="_StatusBadge" model="item.Status" /></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>

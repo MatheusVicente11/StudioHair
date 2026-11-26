@@ -1,0 +1,24 @@
+@model Service
+<article class="sh-service-card h-100">
+    <a class="sh-service-media" asp-area="" asp-controller="Services" asp-action="Details" asp-route-id="@Model.Id" tabindex="-1" aria-hidden="true">
+        <img src="@DisplayFormat.ServiceImage(Model.ImageUrl)" alt="" loading="lazy"
+             onerror="this.onerror=null;this.src='@DisplayFormat.ServicePlaceholderImage';" />
+        <span class="sh-service-category">@Model.Category.GetDisplayName()</span>
+    </a>
+    <div class="sh-service-body">
+        <h3 class="sh-service-title">
+            <a asp-area="" asp-controller="Services" asp-action="Details" asp-route-id="@Model.Id">@Model.Name</a>
+        </h3>
+        <p class="sh-service-desc">@Model.Description</p>
+        <div class="sh-service-meta">
+            <span class="sh-duration"><i class="bi bi-clock" aria-hidden="true"></i> @DisplayFormat.Duration(Model.DurationMinutes)</span>
+            <span class="sh-price">@DisplayFormat.Money(Model.Price)</span>
+        </div>
+        <div class="sh-service-actions">
+            <a class="btn btn-outline-dark btn-sm" asp-area="" asp-controller="Services" asp-action="Details" asp-route-id="@Model.Id">Detalhes</a>
+            <a class="btn btn-gold btn-sm" asp-area="" asp-controller="Appointments" asp-action="Schedule" asp-route-serviceId="@Model.Id">
+                <i class="bi bi-calendar-plus" aria-hidden="true"></i> Agendar
+            </a>
+        </div>
+    </div>
+</article>

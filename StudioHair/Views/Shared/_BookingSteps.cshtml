@@ -1,0 +1,23 @@
+@model int
+@{
+    var steps = new[] { (Number: 1, Label: "Serviço"), (Number: 2, Label: "Data e horário"), (Number: 3, Label: "Confirmação") };
+}
+<ol class="sh-steps" aria-label="Etapas do agendamento">
+    @foreach (var step in steps)
+    {
+        var state = step.Number < Model ? "done" : step.Number == Model ? "current" : "todo";
+        <li class="sh-step sh-step-@state" aria-current="@(step.Number == Model ? "step" : null)">
+            <span class="sh-step-number">
+                @if (step.Number < Model)
+                {
+                    <i class="bi bi-check-lg" aria-hidden="true"></i>
+                }
+                else
+                {
+                    @step.Number
+                }
+            </span>
+            <span class="sh-step-label">@step.Label</span>
+        </li>
+    }
+</ol>

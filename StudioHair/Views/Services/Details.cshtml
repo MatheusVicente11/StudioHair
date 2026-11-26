@@ -1,0 +1,87 @@
+@model ServiceDetailsViewModel
+@{
+    var service = Model.Service;
+    ViewData["Title"] = service.Name;
+}
+
+<section class="sh-section pt-4">
+    <div class="container">
+        <nav aria-label="Trilha de navegação">
+            <ol class="breadcrumb sh-breadcrumb">
+                <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Início</a></li>
+                <li class="breadcrumb-item"><a asp-controller="Services" asp-action="Index">Serviços</a></li>
+                <li class="breadcrumb-item active" aria-current="page">@service.Name</li>
+            </ol>
+        </nav>
+
+        <div class="row g-5 align-items-center">
+            <div class="col-lg-6">
+                <div class="sh-details-media">
+                    <img src="@DisplayFormat.ServiceImage(service.ImageUrl)" alt="Ilustração do serviço @service.Name"
+                         onerror="this.onerror=null;this.src='@DisplayFormat.ServicePlaceholderImage';" />
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <span class="sh-chip">@service.Category.GetDisplayName()</span>
+                <h1 class="sh-title mt-3">@service.Name</h1>
+                <p class="sh-lead">@service.Description</p>
+
+                <dl class="sh-facts">
+                    <div>
+                        <dt><i class="bi bi-clock" aria-hidden="true"></i> Duração</dt>
+                        <dd>@DisplayFormat.Duration(service.DurationMinutes) <small>(@service.DurationMinutes minutos)</small></dd>
+                    </div>
+                    <div>
+                        <dt><i class="bi bi-tag" aria-hidden="true"></i> Preço</dt>
+                        <dd class="sh-price-lg">@DisplayFormat.Money(service.Price)</dd>
+                    </div>
+                </dl>
+
+                @if (service.IsActive)
+                {
+                    <div class="d-flex flex-wrap gap-3 mt-4">
+                        <a class="btn btn-gold btn-lg" asp-controller="Appointments" asp-action="Schedule" asp-route-serviceId="@service.Id">
+                            <i class="bi bi-calendar-plus" aria-hidden="true"></i> Agendar este serviço
+                        </a>
+                        <a class="btn btn-outline-dark btn-lg" asp-controller="Services" asp-action="Index">Ver outros serviços</a>
+                    </div>
+                    <ul class="sh-check-list mt-4">
+                        <li>O horário de término é calculado automaticamente a partir da duração.</li>
+                        <li>O valor exibido fica garantido no momento da reserva.</li>
+                        <li>Você só verá horários realmente disponíveis na agenda.</li>
+                    </ul>
+                }
+                else
+                {
+                    <div class="alert alert-warning mt-4" role="status">
+                        <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+                        O serviço selecionado está indisponível para novos agendamentos no momento.
+                    </div>
+                    <a class="btn btn-outline-dark" asp-controller="Services" asp-action="Index">Ver serviços disponíveis</a>
+                }
+            </div>
+        </div>
+    </div>
+</section>
+
+@if (Model.Related.Count > 0)
+{
+    <section class="sh-section sh-section-beige">
+        <div class="container">
+            <div class="sh-section-head">
+                <div>
+                    <p class="sh-eyebrow">Combine com</p>
+                    <h2 class="sh-title">Outros serviços</h2>
+                </div>
+            </div>
+            <div class="row g-4">
+                @foreach (var related in Model.Related)
+                {
+                    <div class="col-md-6 col-lg-4">
+                        <partial name="_ServiceCard" model="related" />
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
+}

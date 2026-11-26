@@ -1,0 +1,33 @@
+## Visual Studio / .NET
+.vs/
+[Bb]in/
+[Oo]bj/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.rsuser
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Ll]og/
+[Ll]ogs/
+TestResults/
+*.nupkg
+project.lock.json
+artifacts/
+.idea/
+.vscode/
+
+## Configurações locais e segredos (nunca versionar credenciais)
+appsettings.*.local.json
+appsettings.Local.json
+secrets.json
+*.pfx
+*.env
+.env*
+
+## Imagens enviadas pelo administrador em tempo de execução
+StudioHair/wwwroot/images/uploads/*
+!StudioHair/wwwroot/images/uploads/.gitkeep

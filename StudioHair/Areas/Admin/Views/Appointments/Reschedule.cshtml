@@ -1,0 +1,97 @@
+@model RescheduleViewModel
+@{
+    var item = Model.Appointment;
+    ViewData["Title"] = $"Reagendar #{item.Id}";
+    var selectedIso = DisplayFormat.IsoDate(Model.SelectedDate);
+}
+
+<div class="sh-admin-head">
+    <div>
+        <nav aria-label="Trilha de navegação">
+            <ol class="breadcrumb sh-breadcrumb mb-1">
+                <li class="breadcrumb-item"><a asp-action="Index">Agendamentos</a></li>
+                <li class="breadcrumb-item"><a asp-action="Details" asp-route-id="@item.Id">#@item.Id</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Reagendar</li>
+            </ol>
+        </nav>
+        <h1 class="sh-title mb-0">Reagendar atendimento</h1>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="sh-panel">
+            <h2 class="sh-subtitle">Agendamento atual</h2>
+            <dl class="sh-summary-list">
+                <div><dt>Cliente</dt><dd>@item.ClientName</dd></div>
+                <div><dt>Serviço</dt><dd>@item.ServiceName</dd></div>
+                <div><dt>Data</dt><dd>@DisplayFormat.ShortDate(item.Start)</dd></div>
+                <div><dt>Horário</dt><dd>@DisplayFormat.Time(item.Start) – @DisplayFormat.Time(item.End)</dd></div>
+                <div><dt>Duração</dt><dd>@DisplayFormat.Duration(item.DurationMinutes)</dd></div>
+                <div><dt>Valor</dt><dd>@DisplayFormat.Money(item.Price)</dd></div>
+            </dl>
+            <p class="small text-muted mb-0">A duração e o valor registrados na reserva são mantidos no reagendamento.</p>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="sh-panel">
+            <form method="get" asp-action="Reschedule" asp-route-id="@item.Id" class="sh-date-form mt-0">
+                <label for="data" class="form-label">Nova data</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-calendar3" aria-hidden="true"></i></span>
+                    <input type="date" id="data" name="data" class="form-control" value="@selectedIso"
+                           min="@DisplayFormat.IsoDate(Model.MinDate)" max="@DisplayFormat.IsoDate(Model.MaxDate)" data-autosubmit="true" required />
+                    <button type="submit" class="btn btn-dark">Ver horários</button>
+                </div>
+            </form>
+
+            <h2 class="sh-subtitle mt-4">Horários em @DisplayFormat.LongDate(Model.SelectedDate)</h2>
+
+            @if (!string.IsNullOrEmpty(Model.DateMessage))
+            {
+                <div class="alert alert-warning" role="status"><i class="bi bi-calendar-x" aria-hidden="true"></i> @Model.DateMessage</div>
+            }
+
+            @if (Model.Slots.Count > 0)
+            {
+                <form method="post" asp-action="Reschedule" asp-route-id="@item.Id">
+                    <input type="hidden" name="data" value="@selectedIso" />
+                    <div class="sh-slots" role="radiogroup" aria-label="Novo horário">
+                        @foreach (var slot in Model.Slots)
+                        {
+                            var value = DisplayFormat.IsoTime(slot.Start);
+                            var isCurrent = slot.Start == item.Start;
+                            if (slot.IsAvailable && !isCurrent)
+                            {
+                                <label class="sh-slot sh-slot-radio">
+                                    <input type="radio" name="hora" value="@value" required />
+                                    <strong>@DisplayFormat.Time(slot.Start)</strong>
+                                    <small>até @DisplayFormat.Time(slot.End)</small>
+                                </label>
+                            }
+                            else
+                            {
+                                <span class="sh-slot sh-slot-busy @(isCurrent ? "sh-slot-current" : "")">
+                                    <strong>@DisplayFormat.Time(slot.Start)</strong>
+                                    <small>@(isCurrent ? "horário atual" : "indisponível")</small>
+                                </span>
+                            }
+                        }
+                    </div>
+                    <div class="sh-form-actions">
+                        <a class="btn btn-outline-dark" asp-action="Details" asp-route-id="@item.Id">Cancelar</a>
+                        <button type="submit" class="btn btn-gold"><i class="bi bi-calendar-check" aria-hidden="true"></i> Confirmar novo horário</button>
+                    </div>
+                </form>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.querySelectorAll('[data-autosubmit="true"]').forEach(function (input) {
+            input.addEventListener('change', function () { if (input.value) { input.form.submit(); } });
+        });
+    </script>
+}

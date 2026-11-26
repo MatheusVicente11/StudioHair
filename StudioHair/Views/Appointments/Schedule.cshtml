@@ -1,0 +1,155 @@
+@model BookingScheduleViewModel
+@{
+    ViewData["Title"] = $"Agendar {Model.Service.Name}";
+    var service = Model.Service;
+    var selectedIso = DisplayFormat.IsoDate(Model.SelectedDate);
+}
+
+<section class="sh-page-header">
+    <div class="container">
+        <p class="sh-eyebrow">Agendamento online</p>
+        <h1 class="sh-title">Escolha a data e o horário</h1>
+        <p class="sh-lead mb-0">Os horários abaixo já consideram a duração do serviço, o expediente do salão e as reservas existentes.</p>
+    </div>
+</section>
+
+<section class="sh-section pt-4">
+    <div class="container">
+        <partial name="_BookingSteps" model="2" />
+
+        <div class="row g-4">
+            <aside class="col-lg-4">
+                <div class="sh-summary-card sticky-lg-top">
+                    <img src="@DisplayFormat.ServiceImage(service.ImageUrl)" alt="Ilustração do serviço @service.Name"
+                         onerror="this.onerror=null;this.src='@DisplayFormat.ServicePlaceholderImage';" />
+                    <div class="sh-summary-body">
+                        <span class="sh-chip">@service.Category.GetDisplayName()</span>
+                        <h2 class="h4 mt-2 mb-1">@service.Name</h2>
+                        <p class="text-muted small">@service.Description</p>
+                        <dl class="sh-summary-list">
+                            <div><dt>Duração</dt><dd>@DisplayFormat.Duration(service.DurationMinutes)</dd></div>
+                            <div><dt>Preço</dt><dd class="sh-price">@DisplayFormat.Money(service.Price)</dd></div>
+                        </dl>
+                        <a class="sh-link small" asp-action="New"><i class="bi bi-arrow-left" aria-hidden="true"></i> Trocar serviço</a>
+                    </div>
+                </div>
+            </aside>
+
+            <div class="col-lg-8">
+                <div class="sh-panel">
+                    <h2 class="sh-subtitle mb-3">1. Escolha o dia</h2>
+
+                    @if (Model.NextDays.Count > 0)
+                    {
+                        <div class="sh-day-strip" role="list" aria-label="Próximos dias">
+                            @foreach (var day in Model.NextDays)
+                            {
+                                var isSelected = day.Date == Model.SelectedDate;
+                                var dayClass = !day.IsOpen ? "closed" : day.AvailableSlots == 0 ? "full" : "open";
+                                <a role="listitem"
+                                   class="sh-day sh-day-@dayClass @(isSelected ? "selected" : "")"
+                                   asp-action="Schedule" asp-route-serviceId="@service.Id" asp-route-data="@DisplayFormat.IsoDate(day.Date)"
+                                   title="@DisplayFormat.LongDate(day.Date)">
+                                    <span class="sh-day-week">@DisplayFormat.WeekdayShort(day.Date)</span>
+                                    <span class="sh-day-number">@day.Date.Day.ToString("00")</span>
+                                    <span class="sh-day-info">
+                                        @if (!day.IsOpen)
+                                        {
+                                            @:Fechado
+                                        }
+                                        else if (day.AvailableSlots == 0)
+                                        {
+                                            @:Lotado
+                                        }
+                                        else
+                                        {
+                                            @(day.AvailableSlots == 1 ? "1 horário" : $"{day.AvailableSlots} horários")
+                                        }
+                                    </span>
+                                </a>
+                            }
+                        </div>
+                    }
+
+                    <form method="get" asp-action="Schedule" asp-route-serviceId="@service.Id" class="sh-date-form" id="dateForm">
+                        <label for="data" class="form-label">Ou escolha outra data</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-calendar3" aria-hidden="true"></i></span>
+                            <input type="date" id="data" name="data" class="form-control" value="@selectedIso"
+                                   min="@DisplayFormat.IsoDate(Model.MinDate)" max="@DisplayFormat.IsoDate(Model.MaxDate)"
+                                   data-autosubmit="true" required />
+                            <button type="submit" class="btn btn-dark">Ver horários</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="sh-panel mt-4">
+                    <div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2 mb-3">
+                        <h2 class="sh-subtitle mb-0">2. Escolha o horário</h2>
+                        <span class="text-muted small">@DisplayFormat.LongDate(Model.SelectedDate)</span>
+                    </div>
+
+                    @if (Model.Window is OpeningWindow window)
+                    {
+                        <p class="small text-muted mb-3">
+                            <i class="bi bi-shop" aria-hidden="true"></i>
+                            Funcionamento neste dia: @window.Open.ToString("HH:mm") às @window.Close.ToString("HH:mm").
+                            Cada horário reserva @DisplayFormat.Duration(service.DurationMinutes) na agenda.
+                        </p>
+                    }
+
+                    @if (!string.IsNullOrEmpty(Model.DateMessage))
+                    {
+                        <div class="alert alert-warning d-flex gap-2" role="status">
+                            <i class="bi bi-calendar-x" aria-hidden="true"></i>
+                            <span>@Model.DateMessage</span>
+                        </div>
+                    }
+
+                    @if (Model.Slots.Count > 0)
+                    {
+                        <div class="sh-slots" role="list" aria-label="Horários do dia">
+                            @foreach (var slot in Model.Slots)
+                            {
+                                if (slot.IsAvailable)
+                                {
+                                    <a role="listitem" class="sh-slot"
+                                       asp-action="Confirm"
+                                       asp-route-servicoId="@service.Id"
+                                       asp-route-data="@selectedIso"
+                                       asp-route-hora="@DisplayFormat.IsoTime(slot.Start)"
+                                       aria-label="Reservar das @DisplayFormat.Time(slot.Start) às @DisplayFormat.Time(slot.End)">
+                                        <strong>@DisplayFormat.Time(slot.Start)</strong>
+                                        <small>até @DisplayFormat.Time(slot.End)</small>
+                                    </a>
+                                }
+                                else
+                                {
+                                    <span role="listitem" class="sh-slot sh-slot-busy" aria-label="@DisplayFormat.Time(slot.Start) indisponível">
+                                        <strong>@DisplayFormat.Time(slot.Start)</strong>
+                                        <small>indisponível</small>
+                                    </span>
+                                }
+                            }
+                        </div>
+                        <div class="sh-slot-legend">
+                            <span><span class="sh-legend-dot sh-legend-free"></span> Disponível</span>
+                            <span><span class="sh-legend-dot sh-legend-busy"></span> Indisponível (conflito com outra reserva)</span>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        // Atualiza os horários automaticamente ao trocar a data.
+        document.querySelectorAll('[data-autosubmit="true"]').forEach(function (input) {
+            input.addEventListener('change', function () {
+                if (input.value) { input.form.submit(); }
+            });
+        });
+    </script>
+}

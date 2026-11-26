@@ -1,0 +1,36 @@
+@*
+    Mensagens de feedback (TempData) exibidas como alertas do Bootstrap.
+    Chaves: Success, Error, Warning, Info.
+*@
+@{
+    var definitions = new (string Key, string Css, string Icon)[]
+    {
+        ("Success", "success", "bi-check-circle-fill"),
+        ("Error", "danger", "bi-exclamation-octagon-fill"),
+        ("Warning", "warning", "bi-exclamation-triangle-fill"),
+        ("Info", "info", "bi-info-circle-fill")
+    };
+
+    var messages = new List<(string Css, string Icon, string Text, bool AutoDismiss)>();
+    foreach (var definition in definitions)
+    {
+        if (TempData[definition.Key] is string text && !string.IsNullOrWhiteSpace(text))
+        {
+            messages.Add((definition.Css, definition.Icon, text, definition.Key is "Success" or "Info"));
+        }
+    }
+}
+@if (messages.Count > 0)
+{
+    <div class="container sh-alerts" aria-live="polite">
+        @foreach (var message in messages)
+        {
+            <div class="alert alert-@message.Css alert-dismissible fade show sh-alert" role="alert"
+                 data-autodismiss="@(message.AutoDismiss ? "true" : "false")">
+                <i class="bi @message.Icon" aria-hidden="true"></i>
+                <span>@message.Text</span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+            </div>
+        }
+    </div>
+}

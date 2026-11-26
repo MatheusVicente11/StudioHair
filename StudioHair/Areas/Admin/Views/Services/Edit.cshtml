@@ -1,0 +1,29 @@
+@model ServiceFormViewModel
+@{
+    ViewData["Title"] = $"Editar {Model.Name}";
+}
+
+<div class="sh-admin-head">
+    <div>
+        <nav aria-label="Trilha de navegação">
+            <ol class="breadcrumb sh-breadcrumb mb-1">
+                <li class="breadcrumb-item"><a asp-action="Index">Serviços</a></li>
+                <li class="breadcrumb-item"><a asp-action="Details" asp-route-id="@Model.Id">@Model.Name</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Editar</li>
+            </ol>
+        </nav>
+        <h1 class="sh-title mb-0">Editar serviço</h1>
+    </div>
+</div>
+
+<form method="post" asp-action="Edit" asp-route-id="@Model.Id" enctype="multipart/form-data" novalidate>
+    <partial name="_Form" model="Model" />
+    <div class="sh-form-actions">
+        <a class="btn btn-outline-dark" asp-action="Details" asp-route-id="@Model.Id">Cancelar</a>
+        <button type="submit" class="btn btn-gold"><i class="bi bi-check2" aria-hidden="true"></i> Salvar alterações</button>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,12 @@
+@model AppointmentStatus
+@{
+    var (css, icon) = Model switch
+    {
+        AppointmentStatus.Pendente => ("sh-status-pending", "bi-hourglass-split"),
+        AppointmentStatus.Confirmado => ("sh-status-confirmed", "bi-check2-circle"),
+        AppointmentStatus.Cancelado => ("sh-status-cancelled", "bi-x-circle"),
+        AppointmentStatus.Concluido => ("sh-status-done", "bi-patch-check"),
+        _ => ("sh-status-pending", "bi-circle")
+    };
+}
+<span class="sh-status @css"><i class="bi @icon" aria-hidden="true"></i> @Model.GetDisplayName()</span>

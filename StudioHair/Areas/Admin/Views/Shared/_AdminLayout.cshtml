@@ -1,0 +1,41 @@
+@{
+    Layout = "/Views/Shared/_Layout.cshtml";
+    ViewData["BodyClass"] = "sh-page-admin";
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    string Active(string name) => controller == name ? "active" : string.Empty;
+}
+
+<div class="sh-admin">
+    <div class="container-xxl">
+        <div class="row g-4">
+            <aside class="col-xl-2">
+                <nav class="sh-admin-nav" aria-label="Menu administrativo">
+                    <p class="sh-admin-nav-title">Administração</p>
+                    <a class="@Active("Dashboard")" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">
+                        <i class="bi bi-speedometer2" aria-hidden="true"></i> Painel
+                    </a>
+                    <a class="@Active("Appointments")" asp-area="Admin" asp-controller="Appointments" asp-action="Index">
+                        <i class="bi bi-calendar-week" aria-hidden="true"></i> Agendamentos
+                    </a>
+                    <a class="@Active("Services")" asp-area="Admin" asp-controller="Services" asp-action="Index">
+                        <i class="bi bi-scissors" aria-hidden="true"></i> Serviços
+                    </a>
+                    <a class="@Active("Clients")" asp-area="Admin" asp-controller="Clients" asp-action="Index">
+                        <i class="bi bi-people" aria-hidden="true"></i> Clientes
+                    </a>
+                    <hr />
+                    <a asp-area="" asp-controller="Home" asp-action="Index">
+                        <i class="bi bi-house" aria-hidden="true"></i> Ver o site
+                    </a>
+                </nav>
+            </aside>
+            <section class="col-xl-10 sh-admin-content">
+                @RenderBody()
+            </section>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @await RenderSectionAsync("Scripts", required: false)
+}

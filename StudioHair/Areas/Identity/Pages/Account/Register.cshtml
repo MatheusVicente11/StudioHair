@@ -1,0 +1,71 @@
+@page
+@model RegisterModel
+@{
+    ViewData["Title"] = "Criar conta";
+}
+
+<section class="sh-auth">
+    <div class="container">
+        <div class="sh-auth-card">
+            <div class="sh-auth-aside">
+                <img src="~/images/logo-mark.svg" alt="" width="56" height="56" />
+                <h2>Crie sua conta no StudioHair.</h2>
+                <p>Com a conta você reserva horários em poucos cliques e acompanha tudo em “Meus agendamentos”.</p>
+                <ul>
+                    <li><i class="bi bi-person-check" aria-hidden="true"></i> Cadastro rápido e gratuito</li>
+                    <li><i class="bi bi-lock" aria-hidden="true"></i> Senha protegida pelo sistema</li>
+                    <li><i class="bi bi-x-circle" aria-hidden="true"></i> Cancelamento online</li>
+                </ul>
+            </div>
+            <div class="sh-auth-form">
+                <p class="sh-eyebrow">Cadastro</p>
+                <h1 class="sh-title">Criar conta</h1>
+
+                <form method="post" asp-route-returnUrl="@Model.ReturnUrl" novalidate>
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Input.Name" class="form-label"></label>
+                        <input asp-for="Input.Name" class="form-control" autocomplete="name" placeholder="Seu nome" />
+                        <span asp-validation-for="Input.Name" class="text-danger small"></span>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-sm-7">
+                            <label asp-for="Input.Email" class="form-label"></label>
+                            <input asp-for="Input.Email" class="form-control" autocomplete="email" placeholder="seuemail@exemplo.com" />
+                            <span asp-validation-for="Input.Email" class="text-danger small"></span>
+                        </div>
+                        <div class="col-sm-5">
+                            <label asp-for="Input.PhoneNumber" class="form-label"></label>
+                            <input asp-for="Input.PhoneNumber" class="form-control" autocomplete="tel" placeholder="(11) 99999-9999" />
+                            <span asp-validation-for="Input.PhoneNumber" class="text-danger small"></span>
+                        </div>
+                    </div>
+                    <div class="row g-3 mb-2">
+                        <div class="col-sm-6">
+                            <label asp-for="Input.Password" class="form-label"></label>
+                            <input asp-for="Input.Password" class="form-control" autocomplete="new-password" />
+                            <span asp-validation-for="Input.Password" class="text-danger small"></span>
+                        </div>
+                        <div class="col-sm-6">
+                            <label asp-for="Input.ConfirmPassword" class="form-label"></label>
+                            <input asp-for="Input.ConfirmPassword" class="form-control" autocomplete="new-password" />
+                            <span asp-validation-for="Input.ConfirmPassword" class="text-danger small"></span>
+                        </div>
+                    </div>
+                    <p class="form-text mb-4">A senha deve ter pelo menos 8 caracteres, com letra maiúscula, letra minúscula e número.</p>
+                    <button type="submit" class="btn btn-gold btn-lg w-100">Criar conta</button>
+                </form>
+
+                <p class="text-center mt-4 mb-0">
+                    Já tem conta?
+                    <a class="sh-link" asp-page="./Login" asp-route-returnUrl="@Model.ReturnUrl">Entrar</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

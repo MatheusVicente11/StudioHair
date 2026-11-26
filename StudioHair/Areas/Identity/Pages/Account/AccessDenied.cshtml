@@ -1,0 +1,20 @@
+@page
+@model AccessDeniedModel
+@{
+    ViewData["Title"] = "Acesso negado";
+}
+
+<section class="sh-section">
+    <div class="container">
+        <div class="sh-empty-state sh-error-state mx-auto">
+            <div class="sh-empty-icon"><i class="bi bi-shield-lock" aria-hidden="true"></i></div>
+            <p class="sh-eyebrow">Erro 403</p>
+            <h1 class="sh-display-sm">Acesso negado</h1>
+            <p class="text-muted">Você não possui permissão para acessar esta página.</p>
+            <div class="d-flex flex-wrap gap-2 justify-content-center mt-3">
+                <a class="btn btn-dark" asp-area="" asp-controller="Home" asp-action="Index">Voltar ao início</a>
+                <a class="btn btn-outline-dark" asp-area="" asp-controller="Appointments" asp-action="Index">Meus agendamentos</a>
+            </div>
+        </div>
+    </div>
+</section>

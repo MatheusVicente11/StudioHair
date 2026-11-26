@@ -1,0 +1,78 @@
+@model ClientsViewModel
+@{
+    ViewData["Title"] = "Clientes";
+}
+
+<div class="sh-admin-head">
+    <div>
+        <p class="sh-eyebrow">Cadastros</p>
+        <h1 class="sh-title mb-0">Clientes</h1>
+        <p class="text-muted mb-0">@Model.TotalClients cliente(s) cadastrado(s) pelo site.</p>
+    </div>
+</div>
+
+<form method="get" asp-action="Index" class="sh-filter-card" role="search" aria-label="Buscar clientes">
+    <div class="row g-3 align-items-end">
+        <div class="col-md-9">
+            <label for="busca" class="form-label">Buscar cliente</label>
+            <input id="busca" name="busca" type="search" class="form-control" value="@Model.Search" placeholder="Nome, e-mail ou telefone" />
+        </div>
+        <div class="col-md-3 d-grid">
+            <button type="submit" class="btn btn-dark"><i class="bi bi-search" aria-hidden="true"></i> Buscar</button>
+        </div>
+    </div>
+</form>
+
+@if (Model.Clients.Count == 0)
+{
+    <div class="sh-empty-state">
+        <div class="sh-empty-icon"><i class="bi bi-people" aria-hidden="true"></i></div>
+        <h2 class="h5">Nenhum cliente encontrado</h2>
+        <p class="text-muted mb-0">Os clientes aparecem aqui depois de criarem uma conta no site.</p>
+    </div>
+}
+else
+{
+    <div class="sh-table-card">
+        <div class="table-responsive">
+            <table class="table sh-table align-middle mb-0">
+                <caption class="visually-hidden">Clientes</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Nome</th>
+                        <th scope="col">Contato</th>
+                        <th scope="col">Cliente desde</th>
+                        <th scope="col" class="text-center">Agendamentos</th>
+                        <th scope="col" class="text-center">Futuros ativos</th>
+                        <th scope="col">Último agendamento</th>
+                        <th scope="col"><span class="visually-hidden">Ações</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var client in Model.Clients)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@client.Name</td>
+                            <td>
+                                <span class="d-block">@client.Email</span>
+                                @if (!string.IsNullOrWhiteSpace(client.Phone))
+                                {
+                                    <span class="small text-muted">@client.Phone</span>
+                                }
+                            </td>
+                            <td>@DisplayFormat.ShortDate(client.RegistrationDate)</td>
+                            <td class="text-center">@client.AppointmentsCount</td>
+                            <td class="text-center">@client.ActiveAppointments</td>
+                            <td>@(client.LastAppointment is DateTime last ? DisplayFormat.DateTimeShort(last) : "—")</td>
+                            <td class="text-end">
+                                <a class="btn btn-sm btn-outline-dark" asp-controller="Appointments" asp-action="Index" asp-route-busca="@client.Email">
+                                    <i class="bi bi-calendar-week" aria-hidden="true"></i> Agendamentos
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

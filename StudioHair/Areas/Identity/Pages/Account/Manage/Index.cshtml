@@ -1,0 +1,72 @@
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Minha conta";
+}
+
+<section class="sh-page-header">
+    <div class="container">
+        <p class="sh-eyebrow">Área do cliente</p>
+        <h1 class="sh-title">Minha conta</h1>
+        <p class="sh-lead mb-0">Atualize seus dados de contato e acompanhe um resumo das suas reservas.</p>
+    </div>
+</section>
+
+<section class="sh-section pt-4">
+    <div class="container">
+        <div class="row g-4">
+            <aside class="col-xl-3">
+                <partial name="_ManageNav" />
+            </aside>
+            <div class="col-xl-9">
+                <div class="row g-3 mb-4">
+                    <div class="col-sm-4">
+                        <div class="sh-mini-kpi"><span>Cliente desde</span><strong>@DisplayFormat.ShortDate(Model.RegistrationDate)</strong></div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="sh-mini-kpi"><span>Agendamentos</span><strong>@Model.TotalAppointments</strong></div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="sh-mini-kpi"><span>Próximos ativos</span><strong>@Model.UpcomingAppointments</strong></div>
+                    </div>
+                </div>
+
+                <div class="sh-panel">
+                    <h2 class="sh-subtitle">Meus dados</h2>
+                    <form method="post" novalidate>
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+                        <div class="mb-3">
+                            <label for="email" class="form-label">E-mail</label>
+                            <input id="email" class="form-control" value="@Model.Email" disabled />
+                            <div class="form-text">O e-mail é usado para entrar e não pode ser alterado aqui.</div>
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-md-7">
+                                <label asp-for="Input.Name" class="form-label"></label>
+                                <input asp-for="Input.Name" class="form-control" autocomplete="name" />
+                                <span asp-validation-for="Input.Name" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-5">
+                                <label asp-for="Input.PhoneNumber" class="form-label"></label>
+                                <input asp-for="Input.PhoneNumber" class="form-control" autocomplete="tel" />
+                                <span asp-validation-for="Input.PhoneNumber" class="text-danger small"></span>
+                            </div>
+                        </div>
+                        <div class="mt-4 d-flex gap-2">
+                            <button type="submit" class="btn btn-gold">Salvar alterações</button>
+                            <a class="btn btn-outline-dark" asp-page="./ChangePassword">Alterar senha</a>
+                        </div>
+                    </form>
+                </div>
+
+                <p class="small text-muted mt-3">
+                    Perfil de acesso: <strong>@(Model.IsAdmin ? "Administrador" : "Cliente")</strong>
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

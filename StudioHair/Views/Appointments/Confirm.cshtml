@@ -1,0 +1,92 @@
+@model BookingConfirmViewModel
+@inject BusinessHours Hours
+@{
+    ViewData["Title"] = "Confirmar agendamento";
+    var service = Model.Service;
+}
+
+<section class="sh-page-header">
+    <div class="container">
+        <p class="sh-eyebrow">Agendamento online</p>
+        <h1 class="sh-title">Confirme sua reserva</h1>
+        <p class="sh-lead mb-0">Revise os dados abaixo. A disponibilidade do horário é verificada novamente no momento da confirmação.</p>
+    </div>
+</section>
+
+<section class="sh-section pt-4">
+    <div class="container">
+        <partial name="_BookingSteps" model="3" />
+
+        <div class="row justify-content-center">
+            <div class="col-lg-9 col-xl-8">
+                <div class="sh-confirm-card">
+                    <div class="sh-confirm-head">
+                        <img src="@DisplayFormat.ServiceImage(service.ImageUrl)" alt=""
+                             onerror="this.onerror=null;this.src='@DisplayFormat.ServicePlaceholderImage';" />
+                        <div>
+                            <span class="sh-chip">@service.Category.GetDisplayName()</span>
+                            <h2 class="h3 mt-2 mb-0">@service.Name</h2>
+                        </div>
+                    </div>
+
+                    <dl class="sh-confirm-grid">
+                        <div>
+                            <dt><i class="bi bi-calendar-event" aria-hidden="true"></i> Data</dt>
+                            <dd>@DisplayFormat.LongDate(Model.Start)</dd>
+                        </div>
+                        <div>
+                            <dt><i class="bi bi-clock" aria-hidden="true"></i> Horário</dt>
+                            <dd>@DisplayFormat.Time(Model.Start) às @DisplayFormat.Time(Model.End) <small class="text-muted">(término previsto)</small></dd>
+                        </div>
+                        <div>
+                            <dt><i class="bi bi-hourglass-split" aria-hidden="true"></i> Duração</dt>
+                            <dd>@DisplayFormat.Duration(service.DurationMinutes)</dd>
+                        </div>
+                        <div>
+                            <dt><i class="bi bi-tag" aria-hidden="true"></i> Valor</dt>
+                            <dd class="sh-price-lg">@DisplayFormat.Money(service.Price)</dd>
+                        </div>
+                    </dl>
+
+                    <form method="post" asp-action="Book" class="mt-2">
+                        <input type="hidden" name="ServiceId" value="@service.Id" />
+                        <input type="hidden" name="Date" value="@DisplayFormat.IsoDate(Model.Start)" />
+                        <input type="hidden" name="Time" value="@DisplayFormat.IsoTime(Model.Start)" />
+
+                        <div class="mb-3">
+                            <label for="Notes" class="form-label">Observações <span class="text-muted">(opcional)</span></label>
+                            <textarea id="Notes" name="Notes" class="form-control" rows="3" maxlength="300"
+                                      placeholder="Ex.: tenho alergia a algum produto, prefiro corte em camadas...">@Model.Notes</textarea>
+                            <div class="form-text">Até 300 caracteres.</div>
+                        </div>
+
+                        <div class="sh-policy">
+                            <i class="bi bi-info-circle" aria-hidden="true"></i>
+                            <p class="mb-0">
+                                @if (Hours.InitialStatus == AppointmentStatus.Pendente)
+                                {
+                                    <text>A reserva fica com status <strong>Pendente</strong> até a confirmação do salão.</text>
+                                }
+                                else
+                                {
+                                    <text>A reserva já fica com status <strong>Confirmado</strong>.</text>
+                                }
+                                Você pode cancelar em “Meus agendamentos” com pelo menos <strong>@Model.CancellationMinHours horas</strong> de antecedência.
+                                O valor acima fica garantido mesmo que a tabela de preços mude.
+                            </p>
+                        </div>
+
+                        <div class="d-flex flex-wrap gap-3 justify-content-between mt-4">
+                            <a class="btn btn-outline-dark" asp-action="Schedule" asp-route-serviceId="@service.Id" asp-route-data="@DisplayFormat.IsoDate(Model.Start)">
+                                <i class="bi bi-arrow-left" aria-hidden="true"></i> Escolher outro horário
+                            </a>
+                            <button type="submit" class="btn btn-gold btn-lg" data-loading-text="Confirmando...">
+                                <i class="bi bi-check2-circle" aria-hidden="true"></i> Confirmar reserva
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

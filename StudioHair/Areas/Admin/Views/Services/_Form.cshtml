@@ -1,0 +1,129 @@
+@model ServiceFormViewModel
+@{
+    var invariant = System.Globalization.CultureInfo.InvariantCulture;
+    var isEdit = Model.Id.HasValue;
+    var hasCurrentImage = !string.IsNullOrWhiteSpace(Model.CurrentImageUrl);
+}
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+<div class="row g-4">
+    <div class="col-xl-7">
+        <div class="sh-panel">
+            <h2 class="sh-subtitle">Informações do serviço</h2>
+
+            <div class="mb-3">
+                <label asp-for="Name" class="form-label"></label>
+                <input asp-for="Name" class="form-control" placeholder="Ex.: Corte feminino" />
+                <span asp-validation-for="Name" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Description" class="form-label"></label>
+                <textarea asp-for="Description" class="form-control" rows="4" placeholder="Descreva o que está incluso no serviço"></textarea>
+                <span asp-validation-for="Description" class="text-danger small"></span>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label asp-for="Category" class="form-label"></label>
+                    <select asp-for="Category" asp-items="Html.GetEnumSelectList<ServiceCategory>()" class="form-select">
+                        <option value="">Selecione...</option>
+                    </select>
+                    <span asp-validation-for="Category" class="text-danger small"></span>
+                </div>
+                <div class="col-md-4">
+                    <label for="Price" class="form-label">Preço (R$)</label>
+                    <div class="input-group">
+                        <span class="input-group-text">R$</span>
+                        @* Campo sem asp-for para enviar o valor sempre no formato invariável (65.50), independente da cultura. *@
+                        <input id="Price" name="Price" type="number" inputmode="decimal" step="0.01"
+                               class="form-control" value="@(Model.Price?.ToString("0.00", invariant))"
+                               data-val="true"
+                               data-val-required="Informe o preço."
+                               data-val-range="O preço deve ser maior que zero (máximo de R$ 99.999,99)."
+                               data-val-range-min="0.01" data-val-range-max="99999.99" />
+                    </div>
+                    <span asp-validation-for="Price" class="text-danger small"></span>
+                    @if (isEdit && Model.CurrentPrice.HasValue)
+                    {
+                        <div class="form-text">Atual: @DisplayFormat.Money(Model.CurrentPrice.Value)</div>
+                    }
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="DurationMinutes" class="form-label"></label>
+                    <div class="input-group">
+                        <input asp-for="DurationMinutes" type="number" min="5" max="600" step="5" class="form-control" />
+                        <span class="input-group-text">min</span>
+                    </div>
+                    <span asp-validation-for="DurationMinutes" class="text-danger small"></span>
+                    @if (isEdit && Model.CurrentDuration.HasValue)
+                    {
+                        <div class="form-text">Atual: @DisplayFormat.Duration(Model.CurrentDuration.Value)</div>
+                    }
+                </div>
+            </div>
+
+            @if (isEdit && Model.LinkedAppointments > 0)
+            {
+                <div class="sh-policy mt-3">
+                    <i class="bi bi-shield-check" aria-hidden="true"></i>
+                    <p class="mb-0">
+                        Este serviço possui <strong>@Model.LinkedAppointments agendamento(s)</strong>. Alterações de preço e duração
+                        valem apenas para novas reservas — os agendamentos existentes mantêm o valor e a duração originais.
+                    </p>
+                </div>
+            }
+
+            <div class="form-check form-switch mt-4">
+                <input asp-for="IsActive" class="form-check-input" role="switch" />
+                <label asp-for="IsActive" class="form-check-label"></label>
+                <div class="form-text">Serviços inativos não aparecem no catálogo e não recebem novos agendamentos.</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-5">
+        <div class="sh-panel">
+            <h2 class="sh-subtitle">Imagem</h2>
+
+            <div class="sh-image-preview mb-3">
+                <img id="imagePreview" src="@DisplayFormat.ServiceImage(Model.CurrentImageUrl)" alt="Pré-visualização da imagem do serviço"
+                     data-placeholder="@DisplayFormat.ServicePlaceholderImage" data-current="@DisplayFormat.ServiceImage(Model.CurrentImageUrl)" />
+            </div>
+
+            <fieldset class="mb-3">
+                <legend class="form-label fs-6">Escolher da galeria do salão</legend>
+                <div class="sh-gallery">
+                    <label class="sh-gallery-option">
+                        <input type="radio" name="GalleryImage" value="" checked="@string.IsNullOrEmpty(Model.GalleryImage)" data-preview="@DisplayFormat.ServiceImage(Model.CurrentImageUrl)" />
+                        <span class="sh-gallery-none">@(isEdit && hasCurrentImage ? "Manter atual" : "Nenhuma")</span>
+                    </label>
+                    @foreach (var image in Model.GalleryOptions)
+                    {
+                        <label class="sh-gallery-option" title="@System.IO.Path.GetFileNameWithoutExtension(image)">
+                            <input type="radio" name="GalleryImage" value="@image" checked="@(Model.GalleryImage == image)" data-preview="@image" />
+                            <img src="@image" alt="@System.IO.Path.GetFileNameWithoutExtension(image)" loading="lazy" />
+                        </label>
+                    }
+                </div>
+                <span asp-validation-for="GalleryImage" class="text-danger small"></span>
+            </fieldset>
+
+            <div class="mb-3">
+                <label asp-for="ImageFile" class="form-label">Ou enviar uma imagem própria</label>
+                <input asp-for="ImageFile" type="file" class="form-control" accept=".jpg,.jpeg,.png,.webp" data-image-input="true" />
+                <div class="form-text">JPG, PNG ou WEBP com até 2 MB. O envio tem prioridade sobre a galeria.</div>
+                <span asp-validation-for="ImageFile" class="text-danger small"></span>
+            </div>
+
+            @if (isEdit && hasCurrentImage)
+            {
+                <div class="form-check">
+                    <input asp-for="RemoveImage" class="form-check-input" />
+                    <label asp-for="RemoveImage" class="form-check-label">Remover a imagem atual (usar ilustração padrão)</label>
+                </div>
+            }
+        </div>
+    </div>
+</div>

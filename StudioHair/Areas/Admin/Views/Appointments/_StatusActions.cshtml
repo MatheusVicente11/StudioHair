@@ -1,0 +1,61 @@
+@model StatusActionsModel
+@{
+    var item = Model.Item;
+    var allowed = SchedulingRules.AllowedTransitions(item.Status);
+    var canComplete = item.Start <= Model.Now;
+    var size = Model.Compact ? "btn-sm" : string.Empty;
+}
+@if (allowed.Count == 0)
+{
+    if (!Model.Compact)
+    {
+        <p class="text-muted small mb-0">Este agendamento está @item.Status.GetDisplayName().ToLowerInvariant() e não pode mais ter o status alterado.</p>
+    }
+}
+else
+{
+    <div class="sh-actions">
+        @if (allowed.Contains(AppointmentStatus.Confirmado))
+        {
+            <form method="post" asp-area="Admin" asp-controller="Appointments" asp-action="ChangeStatus" asp-route-id="@item.Id" class="d-inline">
+                <input type="hidden" name="novoStatus" value="@AppointmentStatus.Confirmado" />
+                <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+                <button type="submit" class="btn @size btn-success" title="Confirmar agendamento">
+                    <i class="bi bi-check2-circle" aria-hidden="true"></i><span class="@(Model.Compact ? "visually-hidden" : "")"> Confirmar</span>
+                </button>
+            </form>
+        }
+        @if (allowed.Contains(AppointmentStatus.Concluido))
+        {
+            if (canComplete)
+            {
+                <form method="post" asp-area="Admin" asp-controller="Appointments" asp-action="ChangeStatus" asp-route-id="@item.Id" class="d-inline">
+                    <input type="hidden" name="novoStatus" value="@AppointmentStatus.Concluido" />
+                    <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+                    <button type="submit" class="btn @size btn-dark" title="Marcar como concluído">
+                        <i class="bi bi-patch-check" aria-hidden="true"></i><span class="@(Model.Compact ? "visually-hidden" : "")"> Concluir</span>
+                    </button>
+                </form>
+            }
+            else
+            {
+                <span class="d-inline-block" tabindex="0" data-bs-toggle="tooltip" title="Disponível a partir do início do atendimento (@DisplayFormat.DateTimeShort(item.Start))">
+                    <button type="button" class="btn @size btn-outline-secondary" disabled>
+                        <i class="bi bi-patch-check" aria-hidden="true"></i><span class="@(Model.Compact ? "visually-hidden" : "")"> Concluir</span>
+                    </button>
+                </span>
+            }
+        }
+        @if (allowed.Contains(AppointmentStatus.Cancelado))
+        {
+            <form method="post" asp-area="Admin" asp-controller="Appointments" asp-action="ChangeStatus" asp-route-id="@item.Id" class="d-inline"
+                  data-confirm="Cancelar o agendamento de @item.ClientName (@item.ServiceName, @DisplayFormat.DateTimeShort(item.Start))? O horário será liberado.">
+                <input type="hidden" name="novoStatus" value="@AppointmentStatus.Cancelado" />
+                <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+                <button type="submit" class="btn @size btn-outline-danger" title="Cancelar agendamento">
+                    <i class="bi bi-x-circle" aria-hidden="true"></i><span class="@(Model.Compact ? "visually-hidden" : "")"> Cancelar</span>
+                </button>
+            </form>
+        }
+    </div>
+}

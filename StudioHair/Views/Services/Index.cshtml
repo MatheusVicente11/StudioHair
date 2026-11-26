@@ -1,0 +1,100 @@
+@model ServiceCatalogViewModel
+@{
+    ViewData["Title"] = "Serviços";
+    var invariant = System.Globalization.CultureInfo.InvariantCulture;
+}
+
+<section class="sh-page-header">
+    <div class="container">
+        <p class="sh-eyebrow">Catálogo</p>
+        <h1 class="sh-title">Nossos serviços</h1>
+        <p class="sh-lead mb-0">Escolha o serviço, confira duração e preço e reserve um horário livre na agenda.</p>
+    </div>
+</section>
+
+<section class="sh-section pt-4">
+    <div class="container">
+        <form method="get" asp-action="Index" class="sh-filter-card" role="search" aria-label="Buscar e filtrar serviços">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-12 col-xl-3">
+                    <label for="busca" class="form-label">Buscar pelo nome</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-search" aria-hidden="true"></i></span>
+                        <input id="busca" name="busca" type="search" class="form-control" value="@Model.Search" placeholder="Ex.: corte, escova, hidratação" maxlength="100" />
+                    </div>
+                </div>
+                <div class="col-md-6 col-xl-2">
+                    <label for="categoria" class="form-label">Categoria</label>
+                    <select id="categoria" name="categoria" class="form-select">
+                        <option value="">Todas as categorias</option>
+                        @foreach (var category in Model.AvailableCategories)
+                        {
+                            <!option value="@category" selected="@(Model.Category == category)">@category.GetDisplayName()</!option>
+                        }
+                    </select>
+                </div>
+                <div class="col-6 col-md-3 col-xl-2">
+                    <label for="precoMin" class="form-label">Preço mín. (R$)</label>
+                    <input id="precoMin" name="precoMin" type="number" min="0" step="0.01" class="form-control"
+                           value="@(Model.MinPrice?.ToString("0.##", invariant))" placeholder="0,00" />
+                </div>
+                <div class="col-6 col-md-3 col-xl-2">
+                    <label for="precoMax" class="form-label">Preço máx. (R$)</label>
+                    <input id="precoMax" name="precoMax" type="number" min="0" step="0.01" class="form-control"
+                           value="@(Model.MaxPrice?.ToString("0.##", invariant))" placeholder="0,00" />
+                </div>
+                <div class="col-md-8 col-xl-2">
+                    <label for="ordem" class="form-label">Ordenar por</label>
+                    <select id="ordem" name="ordem" class="form-select">
+                        <!option value="nome" selected="@(Model.Sort == "nome")">Nome</!option>
+                        <!option value="preco_asc" selected="@(Model.Sort == "preco_asc")">Menor preço</!option>
+                        <!option value="preco_desc" selected="@(Model.Sort == "preco_desc")">Maior preço</!option>
+                        <!option value="duracao" selected="@(Model.Sort == "duracao")">Menor duração</!option>
+                    </select>
+                </div>
+                <div class="col-md-4 col-xl-1 d-grid">
+                    <button type="submit" class="btn btn-dark"><i class="bi bi-funnel" aria-hidden="true"></i><span class="d-xl-none"> Filtrar</span></button>
+                </div>
+            </div>
+            @if (Model.HasFilters)
+            {
+                <div class="mt-3 small">
+                    <a asp-action="Index" class="sh-link"><i class="bi bi-x-circle" aria-hidden="true"></i> Limpar filtros</a>
+                </div>
+            }
+        </form>
+
+        <p class="sh-results-count" role="status">
+            @if (Model.Services.Count == 1)
+            {
+                <span>1 serviço encontrado</span>
+            }
+            else
+            {
+                <span>@Model.Services.Count serviços encontrados</span>
+            }
+        </p>
+
+        @if (Model.Services.Count == 0)
+        {
+            <div class="sh-empty-state">
+                <div class="sh-empty-icon"><i class="bi bi-search" aria-hidden="true"></i></div>
+                <h2 class="h5">Nenhum serviço encontrado</h2>
+                <p class="text-muted">Tente buscar por outro nome ou ajustar os filtros de categoria e preço.</p>
+                <a asp-action="Index" class="btn btn-outline-dark">Ver todos os serviços</a>
+            </div>
+        }
+        else
+        {
+            <h2 class="visually-hidden">Resultados</h2>
+            <div class="row g-4">
+                @foreach (var service in Model.Services)
+                {
+                    <div class="col-md-6 col-xl-4">
+                        <partial name="_ServiceCard" model="service" />
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</section>

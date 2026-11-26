@@ -1,0 +1,188 @@
+@using Microsoft.Extensions.Options
+@using StudioHair.Configuration
+@inject SignInManager<ApplicationUser> SignInManager
+@inject BusinessHours Hours
+@inject IOptions<SalonOptions> Salon
+@{
+    var isSignedIn = SignInManager.IsSignedIn(User);
+    var isAdmin = isSignedIn && User.IsInRole(AppRoles.Admin);
+    var area = ViewContext.RouteData.Values["area"]?.ToString() ?? string.Empty;
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString() ?? string.Empty;
+    var action = ViewContext.RouteData.Values["action"]?.ToString() ?? string.Empty;
+    var page = ViewContext.RouteData.Values["page"]?.ToString() ?? string.Empty;
+    var contact = Salon.Value.Contact;
+    var title = ViewData["Title"] as string;
+
+    string Active(bool condition) => condition ? "active" : string.Empty;
+
+    var isHome = area == string.Empty && controller == "Home";
+    var isCatalog = area == string.Empty && controller == "Services";
+    var isBooking = area == string.Empty && controller == "Appointments" && action is "New" or "Schedule" or "Confirm";
+    var isMyAppointments = area == string.Empty && controller == "Appointments" && action is "Index" or "Details";
+    var isAccount = area == "Identity" && page.StartsWith("/Account/Manage", StringComparison.Ordinal);
+}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="StudioHair — salão de beleza especializado em cortes, coloração e tratamentos capilares. Agende seu horário online." />
+    <meta name="theme-color" content="#16130f" />
+    <title>@(string.IsNullOrWhiteSpace(title) ? "StudioHair · Salão de beleza" : $"{title} · StudioHair")</title>
+    <link rel="icon" type="image/svg+xml" href="~/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Jost:wght@300;400;500;600&display=swap" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap-icons/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body class="@(ViewData["BodyClass"] as string)">
+    <a class="visually-hidden-focusable sh-skip-link" href="#conteudo">Pular para o conteúdo</a>
+
+    <header class="sh-header">
+        <nav class="navbar navbar-expand-xl navbar-dark sh-navbar" aria-label="Navegação principal">
+            <div class="container">
+                <a class="navbar-brand sh-brand" asp-area="" asp-controller="Home" asp-action="Index" aria-label="StudioHair — página inicial">
+                    <img src="~/images/logo-mark.svg" alt="" width="38" height="38" />
+                    <span class="sh-brand-text">Studio<span>Hair</span></span>
+                </a>
+
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+                        aria-controls="mainNav" aria-expanded="false" aria-label="Abrir menu">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="mainNav">
+                    <ul class="navbar-nav mx-xl-auto">
+                        <li class="nav-item">
+                            <a class="nav-link @Active(isHome)" asp-area="" asp-controller="Home" asp-action="Index">Início</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link @Active(isCatalog)" asp-area="" asp-controller="Services" asp-action="Index">Serviços</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link @Active(isBooking)" asp-area="" asp-controller="Appointments" asp-action="New">Agendar horário</a>
+                        </li>
+                        @if (isSignedIn)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link @Active(isMyAppointments)" asp-area="" asp-controller="Appointments" asp-action="Index">Meus agendamentos</a>
+                            </li>
+                        }
+                        @if (isAdmin)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link sh-nav-admin @Active(area == "Admin")" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">
+                                    <i class="bi bi-speedometer2" aria-hidden="true"></i> Painel admin
+                                </a>
+                            </li>
+                        }
+                    </ul>
+
+                    <ul class="navbar-nav align-items-xl-center gap-xl-2 sh-nav-account">
+                        @if (isSignedIn)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link @Active(isAccount)" asp-area="Identity" asp-page="/Account/Manage/Index" title="Minha conta">
+                                    <i class="bi bi-person-circle" aria-hidden="true"></i>
+                                    Minha conta <span class="sh-nav-greeting">· @User.GetFirstName()</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <form asp-area="Identity" asp-page="/Account/Logout" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-outline-gold btn-sm sh-nav-btn">
+                                        <i class="bi bi-box-arrow-right" aria-hidden="true"></i> Sair
+                                    </button>
+                                </form>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link @Active(page == "/Account/Login")" asp-area="Identity" asp-page="/Account/Login">
+                                    <i class="bi bi-person" aria-hidden="true"></i> Entrar
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="btn btn-gold btn-sm sh-nav-btn" asp-area="Identity" asp-page="/Account/Register">Criar conta</a>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main id="conteudo" class="sh-main">
+        <partial name="_Alerts" />
+        @RenderBody()
+    </main>
+
+    <footer class="sh-footer">
+        <div class="container">
+            <div class="row g-4 g-lg-5">
+                <div class="col-lg-4">
+                    <a class="sh-brand sh-brand-footer" asp-area="" asp-controller="Home" asp-action="Index">
+                        <img src="~/images/logo-mark.svg" alt="" width="36" height="36" />
+                        <span class="sh-brand-text">Studio<span>Hair</span></span>
+                    </a>
+                    <p class="sh-footer-text mt-3">
+                        Cortes, cor e tratamentos com atendimento personalizado, produtos profissionais e
+                        agendamento online em poucos cliques.
+                    </p>
+                    <div class="sh-social" aria-label="Redes sociais (demonstrativas)">
+                        <span title="Instagram @contact.Instagram"><i class="bi bi-instagram" aria-hidden="true"></i></span>
+                        <span title="WhatsApp @contact.WhatsApp"><i class="bi bi-whatsapp" aria-hidden="true"></i></span>
+                        <span title="E-mail @contact.Email"><i class="bi bi-envelope" aria-hidden="true"></i></span>
+                    </div>
+                </div>
+                <div class="col-6 col-lg-2">
+                    <h2 class="sh-footer-title">Navegação</h2>
+                    <ul class="sh-footer-links">
+                        <li><a asp-area="" asp-controller="Home" asp-action="Index">Início</a></li>
+                        <li><a asp-area="" asp-controller="Services" asp-action="Index">Serviços</a></li>
+                        <li><a asp-area="" asp-controller="Appointments" asp-action="New">Agendar horário</a></li>
+                        @if (isSignedIn)
+                        {
+                            <li><a asp-area="" asp-controller="Appointments" asp-action="Index">Meus agendamentos</a></li>
+                        }
+                        else
+                        {
+                            <li><a asp-area="Identity" asp-page="/Account/Login">Entrar</a></li>
+                        }
+                    </ul>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <h2 class="sh-footer-title">Horário de funcionamento</h2>
+                    <ul class="sh-footer-links sh-footer-hours">
+                        @foreach (var line in Hours.GetSummaryLines())
+                        {
+                            <li>@line</li>
+                        }
+                    </ul>
+                </div>
+                <div class="col-lg-3">
+                    <h2 class="sh-footer-title">Contato</h2>
+                    <ul class="sh-footer-links sh-footer-contact">
+                        <li><i class="bi bi-geo-alt" aria-hidden="true"></i> @contact.Address<br /><span class="ms-4">@contact.City</span></li>
+                        <li><i class="bi bi-telephone" aria-hidden="true"></i> @contact.Phone</li>
+                        <li><i class="bi bi-whatsapp" aria-hidden="true"></i> @contact.WhatsApp</li>
+                        <li><i class="bi bi-envelope" aria-hidden="true"></i> @contact.Email</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="sh-footer-bottom">
+                <span>&copy; @DateTime.Now.Year StudioHair. Todos os direitos reservados.</span>
+                <span>Projeto acadêmico · endereço e contatos demonstrativos.</span>
+            </div>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

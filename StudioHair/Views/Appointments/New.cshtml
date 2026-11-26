@@ -1,0 +1,51 @@
+@model ChooseServiceViewModel
+@{
+    ViewData["Title"] = "Agendar horário";
+}
+
+<section class="sh-page-header">
+    <div class="container">
+        <p class="sh-eyebrow">Agendamento online</p>
+        <h1 class="sh-title">Agendar horário</h1>
+        <p class="sh-lead mb-0">Comece escolhendo o serviço. Em seguida, mostramos os horários livres para a data desejada.</p>
+    </div>
+</section>
+
+<section class="sh-section pt-4">
+    <div class="container">
+        <partial name="_BookingSteps" model="1" />
+
+        @if (Model.Services.Count == 0)
+        {
+            <div class="sh-empty-state">
+                <div class="sh-empty-icon"><i class="bi bi-scissors" aria-hidden="true"></i></div>
+                <h2 class="h5">Nenhum serviço disponível no momento</h2>
+                <p class="text-muted mb-0">Volte em breve ou entre em contato com o salão.</p>
+            </div>
+        }
+        else
+        {
+            <h2 class="sh-subtitle">Qual serviço você deseja?</h2>
+            <div class="row g-3">
+                @foreach (var service in Model.Services)
+                {
+                    <div class="col-md-6 col-xl-4">
+                        <a class="sh-choice-card" asp-action="Schedule" asp-route-serviceId="@service.Id">
+                            <img src="@DisplayFormat.ServiceImage(service.ImageUrl)" alt="" loading="lazy"
+                                 onerror="this.onerror=null;this.src='@DisplayFormat.ServicePlaceholderImage';" />
+                            <span class="sh-choice-body">
+                                <span class="sh-choice-category">@service.Category.GetDisplayName()</span>
+                                <span class="sh-choice-title">@service.Name</span>
+                                <span class="sh-choice-meta">
+                                    <span><i class="bi bi-clock" aria-hidden="true"></i> @DisplayFormat.Duration(service.DurationMinutes)</span>
+                                    <span class="sh-price">@DisplayFormat.Money(service.Price)</span>
+                                </span>
+                            </span>
+                            <i class="bi bi-chevron-right sh-choice-arrow" aria-hidden="true"></i>
+                        </a>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</section>

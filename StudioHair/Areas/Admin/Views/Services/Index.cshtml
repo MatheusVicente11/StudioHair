@@ -1,0 +1,114 @@
+@model AdminServiceIndexViewModel
+@{
+    ViewData["Title"] = "Serviços";
+    var returnUrl = Context.Request.Path + Context.Request.QueryString;
+}
+
+<div class="sh-admin-head">
+    <div>
+        <p class="sh-eyebrow">Catálogo</p>
+        <h1 class="sh-title mb-0">Serviços</h1>
+        <p class="text-muted mb-0">Cadastre, edite, ative ou desative os serviços oferecidos pelo salão.</p>
+    </div>
+    <a class="btn btn-gold" asp-action="Create"><i class="bi bi-plus-lg" aria-hidden="true"></i> Novo serviço</a>
+</div>
+
+<form method="get" asp-action="Index" class="sh-filter-card" role="search" aria-label="Filtrar serviços">
+    <div class="row g-3 align-items-end">
+        <div class="col-md-6">
+            <label for="busca" class="form-label">Buscar pelo nome</label>
+            <input id="busca" name="busca" type="search" class="form-control" value="@Model.Search" placeholder="Nome do serviço" />
+        </div>
+        <div class="col-md-4">
+            <label for="situacao" class="form-label">Situação</label>
+            <select id="situacao" name="situacao" class="form-select">
+                <!option value="" selected="@string.IsNullOrEmpty(Model.Situation)">Todos</!option>
+                <!option value="ativos" selected="@(Model.Situation == "ativos")">Ativos</!option>
+                <!option value="inativos" selected="@(Model.Situation == "inativos")">Inativos</!option>
+            </select>
+        </div>
+        <div class="col-md-2 d-grid">
+            <button type="submit" class="btn btn-dark"><i class="bi bi-funnel" aria-hidden="true"></i> Filtrar</button>
+        </div>
+    </div>
+</form>
+
+@if (Model.Services.Count == 0)
+{
+    <div class="sh-empty-state">
+        <div class="sh-empty-icon"><i class="bi bi-scissors" aria-hidden="true"></i></div>
+        <h2 class="h5">Nenhum serviço encontrado</h2>
+        <p class="text-muted">Cadastre o primeiro serviço ou ajuste os filtros.</p>
+        <a class="btn btn-gold" asp-action="Create">Cadastrar serviço</a>
+    </div>
+}
+else
+{
+    <div class="sh-table-card">
+        <div class="table-responsive">
+            <table class="table sh-table align-middle mb-0">
+                <caption class="visually-hidden">Lista de serviços</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Serviço</th>
+                        <th scope="col">Categoria</th>
+                        <th scope="col">Duração</th>
+                        <th scope="col" class="text-end">Preço</th>
+                        <th scope="col" class="text-center">Agendamentos</th>
+                        <th scope="col">Situação</th>
+                        <th scope="col" class="text-end">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var service in Model.Services)
+                    {
+                        <tr class="@(service.IsActive ? "" : "sh-row-muted")">
+                            <td>
+                                <div class="d-flex align-items-center gap-3">
+                                    <img class="sh-thumb" src="@DisplayFormat.ServiceImage(service.ImageUrl)" alt=""
+                                         onerror="this.onerror=null;this.src='@DisplayFormat.ServicePlaceholderImage';" />
+                                    <a class="fw-semibold" asp-action="Details" asp-route-id="@service.Id">@service.Name</a>
+                                </div>
+                            </td>
+                            <td>@service.Category.GetDisplayName()</td>
+                            <td>@DisplayFormat.Duration(service.DurationMinutes)</td>
+                            <td class="text-end">@DisplayFormat.Money(service.Price)</td>
+                            <td class="text-center">
+                                @service.AppointmentsCount
+                                @if (service.UpcomingCount > 0)
+                                {
+                                    <span class="badge rounded-pill text-bg-light border" title="Agendamentos futuros ativos">@service.UpcomingCount futuros</span>
+                                }
+                            </td>
+                            <td>
+                                @if (service.IsActive)
+                                {
+                                    <span class="sh-status sh-status-confirmed"><i class="bi bi-toggle-on" aria-hidden="true"></i> Ativo</span>
+                                }
+                                else
+                                {
+                                    <span class="sh-status sh-status-cancelled"><i class="bi bi-toggle-off" aria-hidden="true"></i> Inativo</span>
+                                }
+                            </td>
+                            <td class="text-end">
+                                <div class="sh-actions">
+                                    <a class="btn btn-sm btn-outline-dark" asp-action="Details" asp-route-id="@service.Id" title="Detalhes"><i class="bi bi-eye" aria-hidden="true"></i><span class="visually-hidden">Detalhes</span></a>
+                                    <a class="btn btn-sm btn-outline-dark" asp-action="Edit" asp-route-id="@service.Id" title="Editar"><i class="bi bi-pencil" aria-hidden="true"></i><span class="visually-hidden">Editar</span></a>
+                                    <form method="post" asp-action="ToggleActive" asp-route-id="@service.Id" class="d-inline">
+                                        <input type="hidden" name="returnUrl" value="@returnUrl" />
+                                        <button type="submit" class="btn btn-sm @(service.IsActive ? "btn-outline-warning" : "btn-outline-success")"
+                                                title="@(service.IsActive ? "Desativar" : "Ativar")">
+                                            <i class="bi @(service.IsActive ? "bi-pause-circle" : "bi-play-circle")" aria-hidden="true"></i>
+                                            <span class="visually-hidden">@(service.IsActive ? "Desativar" : "Ativar")</span>
+                                        </button>
+                                    </form>
+                                    <a class="btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@service.Id" title="Excluir"><i class="bi bi-trash" aria-hidden="true"></i><span class="visually-hidden">Excluir</span></a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

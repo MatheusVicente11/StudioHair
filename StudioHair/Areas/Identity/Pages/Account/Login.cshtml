@@ -1,0 +1,55 @@
+@page
+@model LoginModel
+@{
+    ViewData["Title"] = "Entrar";
+}
+
+<section class="sh-auth">
+    <div class="container">
+        <div class="sh-auth-card">
+            <div class="sh-auth-aside">
+                <img src="~/images/logo-mark.svg" alt="" width="56" height="56" />
+                <h2>Que bom ver você de novo.</h2>
+                <p>Entre para agendar seus horários, acompanhar reservas e cancelar quando precisar.</p>
+                <ul>
+                    <li><i class="bi bi-calendar-check" aria-hidden="true"></i> Horários livres em tempo real</li>
+                    <li><i class="bi bi-shield-check" aria-hidden="true"></i> Preço garantido na reserva</li>
+                    <li><i class="bi bi-phone" aria-hidden="true"></i> Tudo pelo celular</li>
+                </ul>
+            </div>
+            <div class="sh-auth-form">
+                <p class="sh-eyebrow">Acesso</p>
+                <h1 class="sh-title">Entrar</h1>
+
+                <form method="post" asp-route-returnUrl="@Model.ReturnUrl" novalidate>
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Input.Email" class="form-label"></label>
+                        <input asp-for="Input.Email" class="form-control" autocomplete="username" placeholder="seuemail@exemplo.com" />
+                        <span asp-validation-for="Input.Email" class="text-danger small"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="Input.Password" class="form-label"></label>
+                        <input asp-for="Input.Password" class="form-control" autocomplete="current-password" />
+                        <span asp-validation-for="Input.Password" class="text-danger small"></span>
+                    </div>
+                    <div class="form-check mb-4">
+                        <input asp-for="Input.RememberMe" class="form-check-input" />
+                        <label asp-for="Input.RememberMe" class="form-check-label"></label>
+                    </div>
+                    <button type="submit" class="btn btn-dark btn-lg w-100">Entrar</button>
+                </form>
+
+                <p class="text-center mt-4 mb-0">
+                    Ainda não tem conta?
+                    <a class="sh-link" asp-page="./Register" asp-route-returnUrl="@Model.ReturnUrl">Criar conta</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

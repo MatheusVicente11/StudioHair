@@ -1,0 +1,22 @@
+@{
+    var page = ViewContext.RouteData.Values["page"]?.ToString();
+    string Active(string name) => page == name ? "active" : string.Empty;
+}
+<nav class="sh-admin-nav" aria-label="Minha conta">
+    <p class="sh-admin-nav-title">Minha conta</p>
+    <a class="@Active("/Account/Manage/Index")" asp-area="Identity" asp-page="/Account/Manage/Index">
+        <i class="bi bi-person" aria-hidden="true"></i> Meus dados
+    </a>
+    <a class="@Active("/Account/Manage/ChangePassword")" asp-area="Identity" asp-page="/Account/Manage/ChangePassword">
+        <i class="bi bi-key" aria-hidden="true"></i> Alterar senha
+    </a>
+    <a asp-area="" asp-controller="Appointments" asp-action="Index">
+        <i class="bi bi-calendar-check" aria-hidden="true"></i> Meus agendamentos
+    </a>
+    @if (User.IsInRole(AppRoles.Admin))
+    {
+        <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index">
+            <i class="bi bi-speedometer2" aria-hidden="true"></i> Painel admin
+        </a>
+    }
+</nav>

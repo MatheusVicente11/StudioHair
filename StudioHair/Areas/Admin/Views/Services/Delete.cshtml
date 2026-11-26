@@ -1,0 +1,60 @@
+@model ServiceDeleteViewModel
+@{
+    var service = Model.Service;
+    ViewData["Title"] = $"Excluir {service.Name}";
+}
+
+<div class="sh-admin-head">
+    <div>
+        <nav aria-label="Trilha de navegação">
+            <ol class="breadcrumb sh-breadcrumb mb-1">
+                <li class="breadcrumb-item"><a asp-action="Index">Serviços</a></li>
+                <li class="breadcrumb-item"><a asp-action="Details" asp-route-id="@service.Id">@service.Name</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Excluir</li>
+            </ol>
+        </nav>
+        <h1 class="sh-title mb-0">Excluir serviço</h1>
+    </div>
+</div>
+
+<div class="sh-panel sh-danger-panel">
+    <div class="d-flex gap-3 align-items-center mb-3">
+        <img class="sh-thumb sh-thumb-lg" src="@DisplayFormat.ServiceImage(service.ImageUrl)" alt=""
+             onerror="this.onerror=null;this.src='@DisplayFormat.ServicePlaceholderImage';" />
+        <div>
+            <h2 class="h4 mb-1">@service.Name</h2>
+            <p class="text-muted mb-0">@service.Category.GetDisplayName() · @DisplayFormat.Duration(service.DurationMinutes) · @DisplayFormat.Money(service.Price)</p>
+        </div>
+    </div>
+
+    @if (Model.LinkedAppointments > 0)
+    {
+        <div class="alert alert-warning">
+            <h3 class="h6"><i class="bi bi-shield-lock" aria-hidden="true"></i> Exclusão bloqueada para preservar o histórico</h3>
+            <p class="mb-0">
+                Este serviço possui <strong>@Model.LinkedAppointments agendamento(s)</strong> vinculado(s).
+                Para não perder o histórico, ele não pode ser excluído. Você pode <strong>desativá-lo</strong>:
+                ele deixará de aparecer no catálogo e não aceitará novos agendamentos.
+            </p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-outline-dark" asp-action="Details" asp-route-id="@service.Id">Voltar</a>
+            @if (service.IsActive)
+            {
+                <form method="post" asp-action="ToggleActive" asp-route-id="@service.Id">
+                    <input type="hidden" name="returnUrl" value="@Url.Action("Details", new { id = service.Id })" />
+                    <button type="submit" class="btn btn-warning"><i class="bi bi-pause-circle" aria-hidden="true"></i> Desativar serviço</button>
+                </form>
+            }
+        </div>
+    }
+    else
+    {
+        <p>Este serviço não possui agendamentos e pode ser excluído definitivamente. Esta ação não pode ser desfeita.</p>
+        <form method="post" asp-action="Delete" asp-route-id="@service.Id" class="d-flex flex-wrap gap-2"
+              data-confirm="Excluir definitivamente o serviço @service.Name?">
+            <a class="btn btn-outline-dark" asp-action="Details" asp-route-id="@service.Id">Cancelar</a>
+            <button type="submit" class="btn btn-danger"><i class="bi bi-trash" aria-hidden="true"></i> Excluir definitivamente</button>
+        </form>
+    }
+</div>

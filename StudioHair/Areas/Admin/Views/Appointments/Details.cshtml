@@ -1,0 +1,95 @@
+@model AppointmentDetailsViewModel
+@inject ISalonClock Clock
+@{
+    var item = Model.Appointment;
+    ViewData["Title"] = $"Agendamento #{item.Id}";
+    var detailsUrl = Url.Action("Details", new { id = item.Id }) ?? string.Empty;
+}
+
+<div class="sh-admin-head">
+    <div>
+        <nav aria-label="Trilha de navegação">
+            <ol class="breadcrumb sh-breadcrumb mb-1">
+                <li class="breadcrumb-item"><a asp-action="Index">Agendamentos</a></li>
+                <li class="breadcrumb-item active" aria-current="page">#@item.Id</li>
+            </ol>
+        </nav>
+        <h1 class="sh-title mb-0">Agendamento #@item.Id</h1>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        @if (SchedulingRules.IsActive(item.Status))
+        {
+            <a class="btn btn-outline-dark" asp-action="Reschedule" asp-route-id="@item.Id"><i class="bi bi-calendar2-week" aria-hidden="true"></i> Reagendar</a>
+        }
+        @if (item.Status == AppointmentStatus.Cancelado)
+        {
+            <a class="btn btn-outline-danger" asp-action="Delete" asp-route-id="@item.Id"><i class="bi bi-trash" aria-hidden="true"></i> Excluir registro</a>
+        }
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="sh-panel">
+            <div class="sh-confirm-head">
+                <img src="@DisplayFormat.ServiceImage(item.ServiceImageUrl)" alt=""
+                     onerror="this.onerror=null;this.src='@DisplayFormat.ServicePlaceholderImage';" />
+                <div class="flex-grow-1">
+                    <h2 class="h4 mb-2">@item.ServiceName</h2>
+                    <partial name="_StatusBadge" model="item.Status" />
+                </div>
+            </div>
+            <dl class="sh-confirm-grid">
+                <div><dt><i class="bi bi-calendar-event" aria-hidden="true"></i> Data</dt><dd>@DisplayFormat.LongDate(item.Start)</dd></div>
+                <div><dt><i class="bi bi-clock" aria-hidden="true"></i> Horário</dt><dd>@DisplayFormat.Time(item.Start) às @DisplayFormat.Time(item.End)</dd></div>
+                <div><dt><i class="bi bi-hourglass-split" aria-hidden="true"></i> Duração reservada</dt><dd>@DisplayFormat.Duration(item.DurationMinutes) (@item.DurationMinutes min)</dd></div>
+                <div>
+                    <dt><i class="bi bi-tag" aria-hidden="true"></i> Valor preservado</dt>
+                    <dd class="sh-price-lg">@DisplayFormat.Money(item.Price)</dd>
+                </div>
+                <div><dt><i class="bi bi-bookmark-check" aria-hidden="true"></i> Reservado em</dt><dd>@DisplayFormat.DateTimeShort(item.CreatedAt)</dd></div>
+                @if (item.UpdatedAt is DateTime updatedAt)
+                {
+                    <div><dt><i class="bi bi-pencil-square" aria-hidden="true"></i> Última alteração</dt><dd>@DisplayFormat.DateTimeShort(updatedAt)</dd></div>
+                }
+                @if (item.CancelledAt is DateTime cancelledAt)
+                {
+                    <div><dt><i class="bi bi-x-octagon" aria-hidden="true"></i> Cancelado em</dt><dd>@DisplayFormat.DateTimeShort(cancelledAt)</dd></div>
+                }
+            </dl>
+
+            @if (item.Price != item.CurrentServicePrice)
+            {
+                <div class="sh-policy mt-3">
+                    <i class="bi bi-shield-check" aria-hidden="true"></i>
+                    <p class="mb-0">O preço atual do serviço é <strong>@DisplayFormat.Money(item.CurrentServicePrice)</strong>. Este agendamento mantém o valor de <strong>@DisplayFormat.Money(item.Price)</strong> registrado no momento da reserva.</p>
+                </div>
+            }
+
+            @if (!string.IsNullOrWhiteSpace(item.Notes))
+            {
+                <div class="sh-notes mt-3"><strong>Observações do cliente:</strong> @item.Notes</div>
+            }
+        </div>
+
+        <div class="sh-panel mt-4">
+            <h2 class="sh-subtitle">Alterar status</h2>
+            <partial name="_StatusActions" model='new StatusActionsModel(item, Clock.Now, detailsUrl, false)' />
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="sh-panel">
+            <h2 class="sh-subtitle">Cliente</h2>
+            <p class="fw-semibold mb-1">@item.ClientName</p>
+            <ul class="list-unstyled small mb-3">
+                <li><i class="bi bi-envelope" aria-hidden="true"></i> @item.ClientEmail</li>
+                @if (!string.IsNullOrWhiteSpace(item.ClientPhone))
+                {
+                    <li><i class="bi bi-telephone" aria-hidden="true"></i> @item.ClientPhone</li>
+                }
+            </ul>
+            <a class="sh-link small" asp-action="Index" asp-route-busca="@item.ClientEmail">Ver agendamentos deste cliente</a>
+        </div>
+    </div>
+</div>

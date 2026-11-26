@@ -1,0 +1,146 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Painel administrativo";
+    var total = Math.Max(1, Model.TotalAppointments);
+    double Percent(int value) => Math.Round(value * 100.0 / total, 1);
+    var invariant = System.Globalization.CultureInfo.InvariantCulture;
+}
+
+<div class="sh-admin-head">
+    <div>
+        <p class="sh-eyebrow">Visão geral</p>
+        <h1 class="sh-title mb-0">Painel administrativo</h1>
+        <p class="text-muted mb-0">@DisplayFormat.LongDate(Model.Now) · atualizado às @DisplayFormat.Time(Model.Now)</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-outline-dark" asp-controller="Services" asp-action="Create"><i class="bi bi-plus-lg" aria-hidden="true"></i> Novo serviço</a>
+        <a class="btn btn-dark" asp-controller="Appointments" asp-action="Index" asp-route-periodo="proximos"><i class="bi bi-calendar-week" aria-hidden="true"></i> Próximos agendamentos</a>
+    </div>
+</div>
+
+<div class="row g-3 sh-kpis">
+    <div class="col-sm-6 col-xl-3">
+        <a class="sh-kpi" asp-controller="Services" asp-action="Index">
+            <span class="sh-kpi-icon"><i class="bi bi-scissors" aria-hidden="true"></i></span>
+            <span class="sh-kpi-label">Serviços cadastrados</span>
+            <span class="sh-kpi-value">@Model.TotalServices</span>
+            <span class="sh-kpi-foot">@Model.ActiveServices ativos</span>
+        </a>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <a class="sh-kpi" asp-controller="Clients" asp-action="Index">
+            <span class="sh-kpi-icon"><i class="bi bi-people" aria-hidden="true"></i></span>
+            <span class="sh-kpi-label">Clientes</span>
+            <span class="sh-kpi-value">@Model.TotalClients</span>
+            <span class="sh-kpi-foot">contas com perfil cliente</span>
+        </a>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <a class="sh-kpi" asp-controller="Appointments" asp-action="Index">
+            <span class="sh-kpi-icon"><i class="bi bi-calendar-check" aria-hidden="true"></i></span>
+            <span class="sh-kpi-label">Agendamentos</span>
+            <span class="sh-kpi-value">@Model.TotalAppointments</span>
+            <span class="sh-kpi-foot">total registrado</span>
+        </a>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="sh-kpi sh-kpi-dark">
+            <span class="sh-kpi-icon"><i class="bi bi-cash-coin" aria-hidden="true"></i></span>
+            <span class="sh-kpi-label">Receita concluída</span>
+            <span class="sh-kpi-value sh-kpi-money">@DisplayFormat.Money(Model.CompletedRevenue)</span>
+            <span class="sh-kpi-foot">previsto: @DisplayFormat.Money(Model.ExpectedRevenue)</span>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mt-1">
+    @{
+        var statusCards = new (AppointmentStatus Status, int Count, string Css, string Icon)[]
+        {
+            (AppointmentStatus.Pendente, Model.Pending, "pending", "bi-hourglass-split"),
+            (AppointmentStatus.Confirmado, Model.Confirmed, "confirmed", "bi-check2-circle"),
+            (AppointmentStatus.Cancelado, Model.Cancelled, "cancelled", "bi-x-circle"),
+            (AppointmentStatus.Concluido, Model.Completed, "done", "bi-patch-check")
+        };
+    }
+    @foreach (var card in statusCards)
+    {
+        <div class="col-6 col-xl-3">
+            <a class="sh-status-card sh-status-card-@card.Css" asp-controller="Appointments" asp-action="Index" asp-route-status="@card.Status">
+                <i class="bi @card.Icon" aria-hidden="true"></i>
+                <span class="sh-status-card-label">Agendamentos @(card.Status.GetDisplayName().ToLowerInvariant())s</span>
+                <span class="sh-status-card-value">@card.Count</span>
+                <span class="sh-status-card-bar"><span style="width:@(Percent(card.Count).ToString(invariant))%"></span></span>
+            </a>
+        </div>
+    }
+</div>
+
+<div class="row g-4 mt-1">
+    <div class="col-xl-7">
+        <div class="sh-panel h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="sh-subtitle mb-0">Agenda de hoje</h2>
+                <a class="sh-link small" asp-controller="Appointments" asp-action="Index" asp-route-data="@DisplayFormat.IsoDate(Model.Now)">Ver dia completo</a>
+            </div>
+            @if (Model.Today.Count == 0)
+            {
+                <p class="text-muted mb-0">Nenhum atendimento ativo para hoje.</p>
+            }
+            else
+            {
+                <ul class="sh-timeline">
+                    @foreach (var item in Model.Today)
+                    {
+                        <li class="@(item.End <= Model.Now ? "past" : item.Start <= Model.Now ? "now" : "")">
+                            <span class="sh-timeline-time">@DisplayFormat.Time(item.Start)<small>@DisplayFormat.Time(item.End)</small></span>
+                            <div class="sh-timeline-body">
+                                <a class="fw-semibold" asp-controller="Appointments" asp-action="Details" asp-route-id="@item.Id">@item.ServiceName</a>
+                                <span class="text-muted small d-block">@item.ClientName · @DisplayFormat.Money(item.Price)</span>
+                            </div>
+                            <partial name="_StatusBadge" model="item.Status" />
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+    </div>
+    <div class="col-xl-5">
+        <div class="sh-panel h-100">
+            <h2 class="sh-subtitle">Próximos dias</h2>
+            @if (Model.Upcoming.Count == 0)
+            {
+                <p class="text-muted mb-0">Nenhum agendamento futuro pendente ou confirmado.</p>
+            }
+            else
+            {
+                <ul class="list-unstyled sh-upcoming mb-0">
+                    @foreach (var item in Model.Upcoming)
+                    {
+                        <li>
+                            <a asp-controller="Appointments" asp-action="Details" asp-route-id="@item.Id">
+                                <span class="sh-upcoming-date">@DisplayFormat.DayMonth(DateOnly.FromDateTime(item.Start))<small>@DisplayFormat.Time(item.Start)</small></span>
+                                <span class="sh-upcoming-body">
+                                    <strong>@item.ServiceName</strong>
+                                    <span>@item.ClientName</span>
+                                </span>
+                                <partial name="_StatusBadge" model="item.Status" />
+                            </a>
+                        </li>
+                    }
+                </ul>
+            }
+
+            @if (Model.TopServices.Count > 0)
+            {
+                <h2 class="sh-subtitle mt-4">Serviços mais agendados</h2>
+                <ol class="sh-ranking">
+                    @foreach (var top in Model.TopServices)
+                    {
+                        <li><span>@top.ServiceName</span><strong>@top.Count</strong></li>
+                    }
+                </ol>
+            }
+        </div>
+    </div>
+</div>
